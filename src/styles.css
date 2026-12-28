@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Iowan Old Style", Palatino, serif;
+  --font-sans: "Outfit", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #1c1712;
+  --color-panel: #2a241c;
+  --color-panel-2: #352d24;
+  --color-line: #4a4034;
+  --color-ivory: #f3efe4;
+  --color-muted: #b3a792;
+  --color-brass: #c8963e;
+  --color-felt: #2f5d45;
+  --color-felt-deep: #173528;
+  --color-light-sq: #efe6cf;
+  --color-dark-sq: #3d6b52;
+  --color-alert: #b55245;
+
+  --radius-desk: 1rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
+  }
+}
+
+.piece-shadow {
+  filter: drop-shadow(0 1px 1px rgb(28 23 18 / 0.55));
+}
+
+.sq-label {
+  font-size: 0.65rem;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.board-frame {
+  box-shadow:
+    0 0 0 1px rgb(74 64 52 / 0.9),
+    0 22px 50px rgb(0 0 0 / 0.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-motion {
+    transition: none !important;
+    animation: none !important;
+  }
+}
