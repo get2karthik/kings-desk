@@ -5,10 +5,30 @@
  */
 import { Chess } from "chess.js";
 import { z } from "zod";
+import { EMPTY_SCORE } from "@/lib/classroom/desk";
 import { getSql, type Sql } from "@/lib/db";
 
 const ROOM = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 const square = z.string().regex(/^[a-h][1-8]$/);
+
+const seat = z.union([z.literal(0), z.literal(1)]);
+const result = z.enum(["1-0", "0-1", "1/2-1/2"]);
+const scoreSchema = z.object({
+  names: z.tuple([z.string().max(40), z.string().max(40)]),
+  whiteSeat: seat,
+  games: z
+    .array(
+      z.object({
+        whiteSeat: seat,
+        result,
+        reason: z.string().max(40),
+        moves: z.string().max(4000),
+      }),
+    )
+    .max(30),
+  carried: z.tuple([z.number().min(0), z.number().min(0)]),
+  ended: z.object({ result, reason: z.string().max(40), counted: z.boolean() }).nullable(),
+});
 
 const payloadSchema = z.object({
   fen: z.string().min(15).max(120),
@@ -26,6 +46,8 @@ const payloadSchema = z.object({
   arrows: z.array(z.object({ from: square, to: square })).max(32),
   note: z.string().max(280),
   updatedBy: z.string().max(40),
+  // Classrooms saved before the scoreboard existed have no score yet.
+  score: scoreSchema.default(EMPTY_SCORE),
 });
 
 export type BoardPayload = z.infer<typeof payloadSchema>;
@@ -64,7 +86,10 @@ function parsePayload(value: unknown): BoardPayload | null {
   return parsed.success ? parsed.data : null;
 }
 
-async function readBoard(sql: Sql, room: string): Promise<{ seq: number; payload: BoardPayload | null }> {
+async function readBoard(
+  sql: Sql,
+  room: string,
+): Promise<{ seq: number; payload: BoardPayload | null }> {
   const rows = await sql.query<{ seq: number | string; payload: unknown }>(
     `SELECT seq, payload FROM classroom_boards WHERE room = $1`,
     [room],
@@ -113,7 +138,8 @@ async function handlePost(request: Request): Promise<Response> {
     .safeParse(body);
   if (!parsed.success) return json({ error: "invalid request" }, 400);
   const { room, expected, payload } = parsed.data;
-  if (!fenOk(payload.fen) || !fenOk(payload.rootFen)) return json({ error: "invalid position" }, 400);
+  if (!fenOk(payload.fen) || !fenOk(payload.rootFen))
+    return json({ error: "invalid position" }, 400);
 
   const sql = await getSql();
   await ensureSchema(sql);

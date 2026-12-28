@@ -5,6 +5,34 @@ export const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0
 export type HistItem = { san: string; from: string; to: string };
 export type Arrow = { from: string; to: string };
 
+/** Seat 0 is the coach, seat 1 the student. Colours can swap between games. */
+export type Seat = 0 | 1;
+export type GameResult = "1-0" | "0-1" | "1/2-1/2";
+export type FinishedGame = {
+  whiteSeat: Seat;
+  result: GameResult;
+  reason: string;
+  /** SAN moves joined by spaces. Dropped from older games to keep the shared state small. */
+  moves: string;
+};
+export type Score = {
+  names: [string, string];
+  whiteSeat: Seat;
+  games: FinishedGame[];
+  /** Points from games trimmed off the front of `games`. */
+  carried: [number, number];
+  /** How the game on the board ended, or null while it is being played. */
+  ended: { result: GameResult; reason: string; counted: boolean } | null;
+};
+
+export const EMPTY_SCORE: Score = {
+  names: ["", ""],
+  whiteSeat: 0,
+  games: [],
+  carried: [0, 0],
+  ended: null,
+};
+
 export type DeskState = {
   fen: string;
   /** Position the move list replays from (start, or a loaded lesson). */
@@ -14,6 +42,7 @@ export type DeskState = {
   arrows: Arrow[];
   note: string;
   updatedBy: string;
+  score: Score;
 };
 
 export const EMPTY_DESK: DeskState = {
@@ -24,6 +53,7 @@ export const EMPTY_DESK: DeskState = {
   arrows: [],
   note: "",
   updatedBy: "",
+  score: EMPTY_SCORE,
 };
 
 export type DeskTone = "move" | "check" | "over";
@@ -38,7 +68,8 @@ export function deskStatus(fen: string): { label: string; over: boolean; tone: D
   const side = chess.turn() === "w" ? "White" : "Black";
   const other = chess.turn() === "w" ? "Black" : "White";
   if (chess.isCheckmate()) return { label: `Checkmate. ${other} wins.`, over: true, tone: "over" };
-  if (chess.isStalemate()) return { label: "Stalemate. The game is a draw.", over: true, tone: "over" };
+  if (chess.isStalemate())
+    return { label: "Stalemate. The game is a draw.", over: true, tone: "over" };
   if (chess.isThreefoldRepetition()) {
     return { label: "Draw by threefold repetition.", over: true, tone: "over" };
   }

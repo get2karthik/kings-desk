@@ -182,7 +182,7 @@ export function ChessBoard({
                   }
                   onPointerDown={(e) => onPointerDown(e, square)}
                 >
-                  {isLast ? <span className="absolute inset-0 bg-brass/30" /> : null}
+                  {isLast ? <span className="absolute inset-0 bg-brass/55" /> : null}
                   {isMark ? <span className="absolute inset-1 rounded-full bg-brass/45" /> : null}
                   {isSel ? <span className="absolute inset-0 bg-brass/40" /> : null}
                   {isCheck ? <span className="absolute inset-0 bg-alert/55" /> : null}
@@ -193,7 +193,7 @@ export function ChessBoard({
                     <span className="absolute inset-1 z-10 rounded-full border-4 border-ink/40" />
                   ) : null}
                   {piece && !hidePiece ? (
-                    <span className="relative z-10 block size-[86%] p-0.5">
+                    <span className="relative z-10 block size-full">
                       <ChessPiece type={piece.type} color={piece.color} />
                     </span>
                   ) : null}
@@ -224,7 +224,14 @@ export function ChessBoard({
         </div>
         <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100">
           <defs>
-            <marker id="desk-head" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+            <marker
+              id="desk-head"
+              markerWidth="4"
+              markerHeight="4"
+              refX="3.2"
+              refY="2"
+              orient="auto"
+            >
               <path d="M0 0 L4 2 L0 4 z" fill="var(--color-brass)" />
             </marker>
           </defs>
