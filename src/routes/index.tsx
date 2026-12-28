@@ -65,7 +65,7 @@ function Home() {
               onSquare={() => {}}
             />
           </div>
-          <p className="mt-3 text-xs text-muted">Piece drawings by Cburnett, CC BY-SA.</p>
+          <p className="mt-3 text-xs text-muted">Pieces modelled in Blender for King's Desk.</p>
         </section>
         <div className="rounded-desk border border-line bg-panel">
         <form
