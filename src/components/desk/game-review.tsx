@@ -19,6 +19,7 @@ import {
   winChance,
   type Verdict,
 } from "@/lib/review/analysis";
+import { previewApi } from "@/lib/preview-api";
 import { ENGINES, LEVELS, type EngineId, type LevelId } from "@/lib/review/engine";
 import { useGameReview } from "@/lib/review/use-game-review";
 
@@ -263,6 +264,36 @@ export function GameReview({
               <Graph evals={evals} moves={moves} ply={ply} onPick={setPly} />
               <Totals moves={moves} white={target.white} black={target.black} finished={finished} />
               <MoveList game={game} moves={moves} ply={ply} onPick={setPly} />
+              <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
+                Uses{" "}
+                <a
+                  href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 hover:text-ivory"
+                >
+                  Stockfish
+                </a>{" "}
+                (
+                <a
+                  href={previewApi("/engines/STOCKFISH-COPYING.txt")}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 hover:text-ivory"
+                >
+                  GPL-3.0
+                </a>
+                ) and{" "}
+                <a
+                  href="https://github.com/op12no2/lozza/releases/tag/v12.0"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2 hover:text-ivory"
+                >
+                  Lozza
+                </a>
+                .
+              </p>
             </section>,
             panelHost,
           )
